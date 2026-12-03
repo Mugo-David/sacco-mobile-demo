@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SACCO Mobile Demo</title>
+<meta name="description" content="A tour of the SACCO Mobile app, screen by screen: setup, signing in and security.">
+<meta property="og:title" content="SACCO Mobile: app tour">
+<meta property="og:description" content="Mobile banking for your SACCO: balances, mobile loans to M-Pesa, payments and more. See every screen.">
+<meta property="og:image" content="https://mugo-david.github.io/sacco-mobile-demo/img/13_lock_screen.webp">
+<style>
+  :root {
+    --bg: #f4f6f5; --card: #ffffff; --text: #17201c; --muted: #5a6662;
+    --accent: #0d7a4f; --accent-soft: #e2f1ea; --on-accent: #ffffff; --rule: #e1e6e3;
+    --phone: #101614; --shadow: 0 18px 40px -18px rgba(13, 40, 28, .35);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1311; --card: #161d1a; --text: #e6ece9; --muted: #9aa8a2; --accent: #4cc79b;
+            --accent-soft: #17332a; --on-accent: #0b1a14; --rule: #26302c; --phone: #000; --shadow: 0 18px 40px -18px rgba(0,0,0,.8); }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  header.wrap { padding-top: 48px; padding-bottom: 24px; }
+  .kicker { color: var(--accent); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; margin: 0 0 8px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.08; margin: 0 0 14px; letter-spacing: -.02em; }
+  .lede { color: var(--muted); font-size: 1.1rem; max-width: 44rem; margin: 0 0 22px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-block; text-decoration: none; font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 10px; background: var(--accent); color: var(--on-accent); border: 0; cursor: pointer; }
+  .btn.alt { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn.soon { color: var(--muted); border-color: var(--rule); cursor: default; }
+  .note { color: var(--muted); font-size: .88rem; margin: 16px 0 0; }
+
+  nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--rule); }
+  nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+  nav.toc a { flex: none; text-decoration: none; color: var(--text); font-weight: 600; font-size: .9rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  section { padding: 36px 0 8px; scroll-margin-top: 56px; }
+  section h2 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  section > .wrap > p { color: var(--muted); margin: 0 0 18px; max-width: 46rem; }
+
+  .rail { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 16px 22px;
+          max-width: 1120px; margin: 0 auto; scroll-padding: 0 16px; }
+  .rail::-webkit-scrollbar { height: 8px; }
+  .rail::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 8px; }
+  figure { flex: none; width: 236px; margin: 0; scroll-snap-align: start; }
+  .phone { display: block; width: 100%; padding: 7px; border-radius: 30px; background: var(--phone); box-shadow: var(--shadow);
+           border: 0; cursor: zoom-in; }
+  .phone img { display: block; width: 100%; height: auto; aspect-ratio: 540 / 1170; object-fit: cover; object-position: top; border-radius: 23px; background: var(--card); }
+  figcaption { padding: 12px 2px 0; }
+  figcaption b { display: block; font-size: 1rem; }
+  figcaption span { color: var(--muted); font-size: .9rem; line-height: 1.45; display: block; margin-top: 2px; }
+  @media (max-width: 520px) { figure { width: 70vw; } }
+
+  footer { border-top: 1px solid var(--rule); margin-top: 40px; padding: 24px 0 40px; color: var(--muted); font-size: .9rem; }
+
+  dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+  dialog::backdrop { background: rgba(6, 12, 9, .82); }
+  .viewer { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .viewer img { max-height: 82vh; max-width: 92vw; border-radius: 22px; border: 6px solid #000; }
+  .viewer .cap { color: #fff; text-align: center; max-width: 30rem; font-size: .95rem; margin: 0; }
+  .viewer .sec { color: #8fe0bf; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0; }
+  .viewer .count { color: rgba(255,255,255,.6); font-size: .8rem; margin: 0; }
+  .viewer .progress { width: min(320px, 80vw); height: 3px; background: rgba(255,255,255,.18); border-radius: 3px; overflow: hidden; }
+  .viewer .progress i { display: block; height: 100%; width: 0; background: #8fe0bf; }
+  .viewer .progress i.run { animation: fill var(--slide-ms, 4500ms) linear forwards; }
+  @keyframes fill { to { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .viewer .progress i.run { animation: none; width: 100%; } }
+  .viewer .bar { display: flex; gap: 8px; }
+  .viewer button { font: inherit; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+                   border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <p class="kicker">App tour</p>
+  <h1>SACCO Mobile</h1>
+  <p class="lede">Mobile banking for your SACCO members: balances and statements, mobile loans straight to M-Pesa, loans with guarantors, payments, airtime and transfers, all secured with PINs and fingerprint.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="play">Play as slides</button>
+    <a class="btn alt" href="#start">See every screen</a>
+    <button type="button" class="btn alt soon" id="download" aria-disabled="true">Download for Android</button>
+  </div>
+  <p class="note">Every screen here uses a made-up SACCO and member (Mwangaza Sacco Society, Jane Wanjiku Kamau). This tour is available until 3 January 2027.</p>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap" id="toc"></div></nav>
+
+<main id="tour"></main>
+
+<footer class="wrap">
+  SACCO Mobile app tour · Download coming soon
+</footer>
+
+<dialog id="viewer" aria-label="Screen">
+  <div class="viewer">
+    <p class="sec" id="v-sec"></p>
+    <img id="v-img" alt="">
+    <p class="cap" id="v-cap"></p>
+    <div class="progress" aria-hidden="true"><i id="v-bar"></i></div>
+    <p class="count" id="v-count"></p>
+    <div class="bar">
+      <button type="button" id="v-prev">Previous</button>
+      <button type="button" id="v-pause">Pause</button>
+      <button type="button" id="v-next">Next</button>
+      <button type="button" id="v-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // Available for one month: from 4 January 2027 (Nairobi time) the tour is closed.
+  var EXPIRES = new Date('2027-01-04T00:00:00+03:00');
+  if (new Date() >= EXPIRES) {
+    document.title = 'SACCO Mobile tour ended';
+    document.body.innerHTML = '<main class="wrap" style="padding:64px 16px"><p class="kicker">App tour</p>'
+      + '<h1>This tour has ended</h1><p class="lede">The SACCO Mobile app tour was available until 3 January 2027.</p></main>';
+    throw new Error('tour ended');
+  }
+  // Sections and screens, in tour order. Images are in img/.
+  var TOUR = [
+    { id: 'start', title: 'Getting started', text: 'Members set the app up themselves in a few minutes. Their details are checked against the SACCO’s records, and a one-time PIN goes to their registered phone.', screens: [
+      ['01_sacco_empty', 'Choose your SACCO', 'Step 1: search by the society’s name or number.'],
+      ['02_sacco_search', 'Find it in seconds', 'Matches appear as you type.'],
+      ['03_details', 'Your member details', 'Entered exactly as registered with the SACCO.'],
+      ['04_verify', 'Check before sending', 'The SACCO checks the details, then sends a code to the member’s phone.'],
+      ['05_otp', 'One-time PIN', 'A 6-digit code by SMS to the phone on the SACCO’s records.'],
+      ['06_theme', 'Pick a colour', 'Green, navy, maroon, teal, amber or plum.'],
+      ['07_login_pin', 'Create a login PIN', 'Used to open the app.'],
+      ['08_txn_pin', 'Create a transaction PIN', 'A separate PIN approves withdrawals, loans and other transactions.'],
+      ['10_fingerprint', 'Fingerprint sign-in', 'Open the app with a touch; the PIN still works.']
+    ]},
+    { id: 'signin', title: 'Signing in', text: 'The SACCO’s own name and messages greet members every time they open the app.', screens: [
+      ['13_lock_screen', 'Welcome back', 'The SACCO’s adverts and tips run behind Log in, with fingerprint beside it.'],
+      ['15_login_pin', 'Log in with a PIN', 'A 4-digit PIN, or a password if the member prefers.'],
+      ['14_login_password', 'Or a password', 'Switch between PIN and password at any time.']
+    ]},
+    { id: 'security', title: 'Built-in security', text: 'Designed for members’ money: clear checks, separate PINs, and limits on guessing.', screens: [
+      ['09_txn_pin_same', 'PINs kept apart', 'The transaction PIN must differ from the login PIN.'],
+      ['16_login_wrong', 'Limited tries', 'Each wrong PIN counts down; too many lock the app for 24 hours.'],
+      ['11_verify_mismatch', 'Only real members', 'Details that don’t match the SACCO’s records get no code.'],
+      ['12_verify_offline', 'Clear messages', 'Members are told plainly when there is no connection.'],
+      ['17_password_setting', 'Strong passwords', 'At least 8 characters with letters and numbers.']
+    ]}
+  ];
+
+  var all = [];
+  var toc = document.getElementById('toc');
+  var tour = document.getElementById('tour');
+  TOUR.forEach(function (s) {
+    var a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.title; toc.appendChild(a);
+    var sec = document.createElement('section'); sec.id = s.id;
+    var head = document.createElement('div'); head.className = 'wrap';
+    var h = document.createElement('h2'); h.textContent = s.title;
+    var p = document.createElement('p'); p.textContent = s.text;
+    head.appendChild(h); head.appendChild(p); sec.appendChild(head);
+    var rail = document.createElement('div'); rail.className = 'rail';
+    s.screens.forEach(function (sc) {
+      var i = all.length; all.push(sc.concat([s.title]));
+      var fig = document.createElement('figure');
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'phone';
+      btn.setAttribute('aria-label', 'Enlarge: ' + sc[1]);
+      var img = document.createElement('img'); img.src = 'img/' + sc[0] + '.webp'; img.alt = sc[1] + ' screen'; img.loading = 'lazy';
+      img.width = 540; img.height = 1170;
+      btn.appendChild(img); btn.addEventListener('click', function () { show(i); });
+      var cap = document.createElement('figcaption');
+      var b = document.createElement('b'); b.textContent = sc[1];
+      var t = document.createElement('span'); t.textContent = sc[2];
+      cap.appendChild(b); cap.appendChild(t);
+      fig.appendChild(btn); fig.appendChild(cap); rail.appendChild(fig);
+    });
+    sec.appendChild(rail); tour.appendChild(sec);
+  });
+
+  // Viewer: one screen at a time. As slides it moves on by itself.
+  var SLIDE_MS = 4500;
+  var dlg = document.getElementById('viewer'), cur = 0, playing = false, timer = null;
+  var bar = document.getElementById('v-bar'), pauseBtn = document.getElementById('v-pause');
+  document.documentElement.style.setProperty('--slide-ms', SLIDE_MS + 'ms');
+  function tick() {
+    clearTimeout(timer);
+    bar.classList.remove('run'); void bar.offsetWidth;
+    if (!playing) { bar.style.width = '0'; return; }
+    bar.style.width = '';
+    bar.classList.add('run');
+    timer = setTimeout(function () { show(cur + 1); }, SLIDE_MS);
+  }
+  function setPlaying(p) {
+    playing = p;
+    pauseBtn.textContent = p ? 'Pause' : 'Play';
+    tick();
+  }
+  function show(i) {
+    cur = (i + all.length) % all.length;
+    var sc = all[cur];
+    document.getElementById('v-img').src = 'img/' + sc[0] + '.webp';
+    document.getElementById('v-img').alt = sc[1] + ' screen';
+    document.getElementById('v-sec').textContent = sc[3];
+    document.getElementById('v-cap').textContent = sc[1] + ': ' + sc[2];
+    document.getElementById('v-count').textContent = (cur + 1) + ' of ' + all.length;
+    // Load the next picture early so slides change without a blank.
+    new Image().src = 'img/' + all[(cur + 1) % all.length][0] + '.webp';
+    if (!dlg.open) dlg.showModal();
+    tick();
+  }
+  document.getElementById('play').onclick = function () { setPlaying(true); show(0); };
+  document.getElementById('v-prev').onclick = function () { show(cur - 1); };
+  document.getElementById('v-next').onclick = function () { show(cur + 1); };
+  pauseBtn.onclick = function () { setPlaying(!playing); };
+  document.getElementById('v-close').onclick = function () { dlg.close(); };
+  dlg.addEventListener('close', function () { playing = false; clearTimeout(timer); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!dlg.open) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+  });
+  // Download is not open yet: the button only says so.
+  var dl = document.getElementById('download');
+  dl.addEventListener('click', function () { dl.textContent = 'Coming soon'; });
+
+  // A link ending in #slides opens straight into the slideshow.
+  if (location.hash === '#slides') { setPlaying(true); show(0); }
+  // Swipe left or right on phones.
+  var x0 = null;
+  dlg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+  });
+</script>
+</body>
+</html>
